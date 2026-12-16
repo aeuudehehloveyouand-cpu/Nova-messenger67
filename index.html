@@ -1,714 +1,365 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#010409" />
-  <title>Nova Messenger — Официальная загрузка</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d13">
+  <title>Nova Messenger — Скачать</title>
   <style>
     :root {
-      --bg-canvas: #0d1117;
-      --bg-header: #010409;
-      --bg-surface: #161b22;
-      --bg-overlay: #21262d;
-      --bg-overlay-hover: #30363d;
-      --border-default: #30363d;
-      --border-muted: #21262d;
-      --border-accent: #1f6feb;
-      --text-primary: #e6edf3;
-      --text-secondary: #848d97;
-      --accent-blue: #2f81f7;
-      --accent-green: #238636;
-      --accent-green-hover: #2ea043;
-      --accent-green-text: #3fb950;
-      --radius-sm: 6px;
-      --radius-md: 8px;
-      --radius-lg: 12px;
+      --bg: #080d13;
+      --panel: rgba(25, 32, 43, .88);
+      --line: rgba(132, 160, 184, .18);
+      --cyan: #38bdf4;
+      --cyan2: #087fc0;
+      --muted: #a8b2bf;
+      --white: #f7f9fc;
     }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html,
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      min-width: 320px;
+      color: var(--white);
+      background:
+        radial-gradient(ellipse at 77% 39%, rgba(0, 147, 220, .18), transparent 38%),
+        radial-gradient(ellipse at 8% 90%, rgba(0, 115, 180, .16), transparent 32%),
+        linear-gradient(115deg, #090b0f 0%, #0a111a 52%, #08121c 100%);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      overflow-x: hidden;
     }
-
-    a {
-      color: inherit;
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 88px 0 0;
+      pointer-events: none;
+      opacity: .42;
+      background-image:
+        linear-gradient(rgba(87, 147, 181, .16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(87, 147, 181, .16) 1px, transparent 1px);
+      background-size: 51px 49px;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
+    }
+    a { color: inherit; }
+    .topbar {
+      height: 88px;
+      border-bottom: 1px solid rgba(151, 176, 197, .18);
+      background: rgba(8, 12, 18, .78);
+      backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 5;
+    }
+    .nav {
+      width: min(1152px, calc(100% - 48px));
+      height: 100%;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
       text-decoration: none;
     }
-
-    code,
-    kbd {
-      font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
-      font-size: 12px;
-      background: rgba(110, 118, 129, 0.2);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
-      background-color: var(--bg-header);
-      border-bottom: 1px solid var(--border-default);
-    }
-
-    .topbar-left,
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .brand-logo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-primary);
-    }
-
-    .topbar-title {
-      font-weight: 600;
-      font-size: 15px;
-    }
-
-    .search-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-sm);
-      color: var(--text-secondary);
-      background-color: var(--bg-canvas);
-      font-size: 13px;
-    }
-
-    @media (min-width: 640px) {
-      .search-pill {
-        display: inline-flex;
-      }
-    }
-
-    .promo-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 16px;
-      background-color: var(--bg-header);
-      border-bottom: 1px solid var(--border-default);
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .promo-strip-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot-accent {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: var(--accent-blue);
-      flex-shrink: 0;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-      user-select: none;
-    }
-
-    .btn-primary {
-      background-color: var(--accent-green);
-      border-color: rgba(240, 246, 252, 0.1);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover,
-    .btn-primary:active {
-      background-color: var(--accent-green-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-overlay);
-      border-color: var(--border-default);
-      color: var(--text-primary);
-    }
-
-    .btn-secondary:hover,
-    .btn-secondary:active {
-      background-color: var(--bg-overlay-hover);
-      border-color: #8b949e;
-    }
-
-    .btn-xs {
-      padding: 4px 12px;
-      font-size: 12px;
-    }
-
-    .btn-sm {
-      padding: 6px 14px;
-      font-size: 13px;
-    }
-
-    .btn-lg {
-      padding: 10px 20px;
-      font-size: 15px;
-    }
-
-    .layout-grid {
+    .brand-mark {
+      width: 46px;
+      height: 46px;
       display: grid;
-      grid-template-columns: 1fr;
-      min-height: calc(100vh - 96px);
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1d3346, #101a27);
+      box-shadow: inset 0 0 0 1px rgba(133, 190, 224, .16), 0 5px 20px #0008;
+      font-size: 27px;
     }
-
-    @media (min-width: 960px) {
-      .layout-grid {
-        grid-template-columns: 270px minmax(0, 1fr) 290px;
-      }
+    .brand-name { font-size: 27px; font-weight: 800; line-height: 1; letter-spacing: -.8px; }
+    .brand-sub { color: #aab6c3; font-size: 12px; letter-spacing: .7px; margin-top: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 34px; color: #c0c8d1; font-size: 15px; }
+    .nav-links a { text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: #fff; }
+    .login {
+      padding: 9px 17px;
+      border: 1px solid rgba(190, 211, 227, .5);
+      border-radius: 10px;
+      background: transparent;
+      color: #e5edf5;
+      font: inherit;
+      cursor: pointer;
+      transition: .2s;
     }
-
-    .sidebar-left {
-      padding: 16px;
-      border-bottom: 1px solid var(--border-default);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    @media (min-width: 960px) {
-      .sidebar-left {
-        border-bottom: 0;
-        border-right: 1px solid var(--border-default);
-      }
-    }
-
-    .main-content {
-      padding: 20px 16px;
-      max-width: 820px;
-      width: 100%;
+    .login:hover { border-color: var(--cyan); box-shadow: 0 0 16px #159bd455; }
+    .hero {
+      position: relative;
+      z-index: 1;
+      width: min(1152px, calc(100% - 48px));
+      min-height: 700px;
       margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      padding: 112px 0 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr);
+      align-items: start;
+      gap: 30px;
     }
-
-    @media (min-width: 640px) {
-      .main-content {
-        padding: 24px;
-      }
+    .hero-copy { position: relative; z-index: 2; }
+    h1 {
+      margin: 0;
+      max-width: 690px;
+      font-size: clamp(48px, 5.1vw, 76px);
+      line-height: 1.06;
+      letter-spacing: -2.8px;
+      font-weight: 800;
     }
-
-    .sidebar-right {
-      padding: 16px;
-      border-top: 1px solid var(--border-default);
-    }
-
-    @media (min-width: 960px) {
-      .sidebar-right {
-        border-top: 0;
-        border-left: 1px solid var(--border-default);
-      }
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-item {
-      display: flex;
+    h1 span { display: block; }
+    .download {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      color: var(--text-secondary);
-      font-weight: 500;
+      gap: 13px;
+      margin-top: 40px;
+      padding: 14px 25px;
+      border: 1px solid #54caff;
+      border-radius: 11px;
+      background: linear-gradient(115deg, rgba(29, 106, 151, .62), rgba(18, 47, 72, .82));
+      box-shadow: 0 0 10px #23b8ff88, inset 0 0 13px #38bdf433, 0 8px 28px #008bd533;
+      color: white;
+      text-decoration: none;
+      font-size: 23px;
+      font-weight: 700;
+      transition: transform .2s, box-shadow .2s;
     }
-
-    .nav-item:hover {
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-    }
-
-    .nav-item.active {
-      background-color: var(--bg-surface);
-      color: var(--text-primary);
-      font-weight: 600;
-      position: relative;
-    }
-
-    .nav-item.active::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 6px;
-      bottom: 6px;
-      width: 3px;
-      border-radius: 3px;
-      background-color: var(--accent-blue);
-    }
-
+    .download:hover { transform: translateY(-2px); box-shadow: 0 0 18px #23b8ffbb, 0 10px 32px #008bd555; }
+    .download svg { width: 24px; height: 24px; }
+    .download-note { margin: 12px 0 0 3px; color: #8293a4; font-size: 12px; }
+    .benefits { margin-top: 78px; }
+    .benefits h2 { display: inline-block; margin: 0 0 28px; padding-bottom: 10px; font-size: 30px; letter-spacing: -.5px; border-bottom: 2px solid #1ba8e4; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; max-width: 780px; }
     .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-md);
-      padding: 16px;
+      min-height: 168px;
+      padding: 20px 18px 17px;
+      border: 1px solid rgba(151, 174, 196, .2);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(30, 37, 48, .88), rgba(18, 24, 34, .9));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 12px 28px #0003;
     }
-
-    .card-compact {
-      padding: 14px;
-    }
-
-    .card-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .muted-text {
-      color: var(--text-secondary);
-      margin: 0 0 12px;
-      font-size: 13px;
-    }
-
-    .badge-blue {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent-blue);
-      border: 1px solid rgba(47, 129, 247, 0.4);
-      border-radius: 999px;
-      padding: 1px 8px;
-    }
-
-    .badge-green {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent-green-text);
-      border: 1px solid rgba(63, 185, 80, 0.4);
-      border-radius: 999px;
-      padding: 1px 8px;
-    }
-
-    .repo-section-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .repo-file-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-primary);
-    }
-
-    .file-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--accent-blue);
-      flex-shrink: 0;
-    }
-
-    .hero-heading {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hero-heading h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .download-box {
-      background-color: var(--bg-surface);
-      border: 1.5px solid var(--border-accent);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .file-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .file-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    .download-desc {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .download-box-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-muted);
-    }
-
-    .download-tags {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tag-pill {
-      font-size: 12px;
-      color: var(--text-secondary);
-      background-color: var(--bg-canvas);
-      border: 1px solid var(--border-default);
-      border-radius: var(--radius-sm);
-      padding: 3px 8px;
-    }
-
-    .highlight-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 16px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(46, 160, 67, 0.35);
-      background: linear-gradient(135deg, rgba(35, 134, 54, 0.16), rgba(13, 17, 23, 0.95));
-    }
-
-    .highlight-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .highlight-text .muted-text {
-      margin-bottom: 0;
-    }
-
-    .feature-list {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .changelog-title {
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    .timeline {
-      list-style: none;
-      margin: 0;
-      padding: 0 0 0 14px;
-      border-left: 1px solid var(--border-default);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .timeline li {
+    .card-icon { height: 48px; color: #75c9f3; filter: drop-shadow(0 0 7px #21a8e866); }
+    .card-icon svg { width: 42px; height: 42px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .card h3 { margin: 9px 0 7px; font-size: 16px; }
+    .card p { margin: 0; color: #aab4c0; font-size: 13px; line-height: 1.45; }
+    .phone-area {
       position: relative;
+      min-height: 610px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: -20px;
     }
-
-    .tl-dot {
+    .phone-glow {
       position: absolute;
-      left: -18px;
-      top: 5px;
-      width: 7px;
-      height: 7px;
+      width: 360px;
+      height: 470px;
+      top: 100px;
       border-radius: 50%;
-      background-color: var(--text-secondary);
+      background: #087bbd22;
+      filter: blur(55px);
     }
-
-    .tl-time {
-      font-size: 11px;
-      color: var(--text-secondary);
+    .phone {
+      position: relative;
+      width: 302px;
+      height: 615px;
+      margin-top: -28px;
+      padding: 10px;
+      border: 3px solid #435260;
+      border-radius: 48px;
+      background: linear-gradient(135deg, #03070b, #111b27 55%, #020407);
+      box-shadow: 0 0 0 2px #02060a, 0 20px 55px #000b, 0 0 34px #0b9bd433;
     }
-
-    .tl-text {
-      font-size: 13px;
-      color: var(--text-primary);
+    .screen {
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      border-radius: 37px;
+      background: radial-gradient(ellipse at 50% 30%, #102b3b, #080d14 54%);
     }
+    .notch {
+      position: absolute; z-index: 2; top: 0; left: 50%; transform: translateX(-50%);
+      width: 145px; height: 25px; border-radius: 0 0 17px 17px; background: #020407;
+    }
+    .status { height: 33px; padding: 9px 19px 0; font-size: 10px; color: #e8f1f8; display: flex; justify-content: space-between; }
+    .chat-head { height: 43px; padding: 5px 12px; display: flex; align-items: center; gap: 10px; background: #111923; border-bottom: 1px solid #ffffff12; font-size: 12px; }
+    .chat-head .plane { color: #5bc7f4; font-size: 19px; }
+    .chat-head small { display: block; color: #8796a5; font-size: 8px; margin-top: 2px; }
+    .chat-body { padding: 42px 13px 0; }
+    .big-plane { text-align: center; font-size: 68px; color: #dff6ff; text-shadow: 0 7px 18px #00a9ed88; transform: rotate(-10deg); }
+    .fake-line { width: 116px; height: 8px; margin: 12px auto 7px; border-radius: 8px; background: #34424e; }
+    .fake-line.short { width: 82px; margin-top: 0; }
+    .bubble { position: relative; width: 155px; margin: 38px 0 0 26px; padding: 10px; border-radius: 13px 13px 13px 4px; background: #202b37; border: 1px solid #40505d; box-shadow: 0 0 13px #2aaee322; }
+    .bubble.right { margin: 28px 0 0 auto; border-radius: 13px 13px 4px 13px; }
+    .bubble i { display: block; height: 7px; margin: 3px 0; border-radius: 8px; background: #53616e; }
+    .bubble i:nth-child(2) { width: 75%; }
+    .bubble i:nth-child(3) { width: 48%; }
+    .time { color: #71808e; font-size: 8px; text-align: right; margin: 4px 5px 0; }
+    .composer { position: absolute; bottom: 13px; left: 10px; right: 10px; height: 36px; border-radius: 22px; background: #151d27; border: 1px solid #34404c; color: #8593a0; display: flex; align-items: center; justify-content: space-around; font-size: 11px; }
+    .homebar { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 95px; height: 4px; border-radius: 5px; background: white; }
+    .section {
+      position: relative; z-index: 1;
+      width: min(1152px, calc(100% - 48px));
+      margin: 0 auto 70px;
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+    }
+    .section h2 { font-size: 27px; margin: 0 0 10px; }
+    .section p { color: var(--muted); max-width: 650px; line-height: 1.6; }
+    footer { position: relative; z-index: 1; padding: 24px; text-align: center; color: #718092; border-top: 1px solid var(--line); font-size: 13px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10; padding: 20px; background: #000b; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(390px, 100%); padding: 25px; border: 1px solid #345064; border-radius: 18px; background: #111a25; box-shadow: 0 20px 70px #000b; }
+    .modal h2 { margin: 0 0 10px; }
+    .modal p { color: #aab6c2; line-height: 1.5; font-size: 14px; }
+    .modal button { padding: 10px 18px; border: 1px solid #4cbbea; border-radius: 9px; color: white; background: #123c55; cursor: pointer; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 75px; }
+      .phone-area { min-height: 600px; margin-top: 20px; }
+      .cards { max-width: none; }
+      .benefits { margin-top: 65px; }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: auto; min-height: 76px; }
+      .nav { width: calc(100% - 30px); min-height: 76px; flex-wrap: wrap; padding: 12px 0; gap: 12px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .brand-name { font-size: 23px; }
+      .nav-links { width: 100%; order: 2; gap: 0; justify-content: space-between; font-size: 12px; padding: 7px 0 2px; }
+      .login { padding: 7px 12px; font-size: 13px; }
+      body::before { inset: 110px 0 0; background-size: 38px 38px; }
+      .hero { width: calc(100% - 34px); padding-top: 58px; gap: 20px; }
+      h1 { font-size: clamp(42px, 11vw, 60px); letter-spacing: -1.8px; }
+      .download { margin-top: 29px; font-size: 19px; padding: 13px 20px; }
+      .benefits { margin-top: 58px; }
+      .benefits h2 { font-size: 25px; }
+      .cards { grid-template-columns: 1fr; gap: 12px; }
+      .card { min-height: 130px; display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; padding: 16px; }
+      .card-icon { grid-row: span 2; }
+      .card h3 { margin: 2px 0 5px; }
+      .card p { font-size: 12px; }
+      .phone-area { min-height: 570px; }
+      .phone { transform: scale(.88); transform-origin: top center; }
+      .section { width: calc(100% - 34px); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="icon-btn" type="button" aria-label="Меню">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"></path>
-        </svg>
-      </button>
-
-      <a class="brand-logo" href="./index.html" aria-label="Nova Messenger">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"></path>
-        </svg>
+  <header class="topbar" id="home">
+    <nav class="nav" aria-label="Главная навигация">
+      <a class="brand" href="#home" aria-label="Nova Messenger — главная">
+        <span class="brand-mark">➤</span>
+        <span><span class="brand-name">NOVA</span><span class="brand-sub">MESSENGER</span></span>
       </a>
-
-      <span class="topbar-title">Nova Messenger</span>
-    </div>
-
-    <div class="topbar-right">
-      <div class="search-pill" role="search">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"></path>
-        </svg>
-        <span>Release <kbd>BETA</kbd></span>
+      <div class="nav-links">
+        <a href="#home">Главная</a>
+        <a href="#about">О нас</a>
+        <a href="#features">Функции</a>
+        <a href="#support">Поддержка</a>
+        <button class="login" id="loginBtn" type="button">Войти</button>
       </div>
-
-      <a
-        href="./Nova%20messengerBETA.html"
-        download="Nova messengerBETA.html"
-        class="btn btn-primary btn-sm"
-        data-download-trigger
-      >
-        Скачать
-      </a>
-    </div>
+    </nav>
   </header>
 
-  <div class="promo-strip">
-    <div class="promo-strip-info">
-      <span class="dot-accent"></span>
-      <span>Nova Messenger BETA доступен для прямой загрузки в Google Chrome (Android и Windows)</span>
-    </div>
-    <a
-      href="./Nova%20messengerBETA.html"
-      download="Nova messengerBETA.html"
-      class="btn btn-secondary btn-xs"
-      data-download-trigger
-    >
-      Download
-    </a>
-  </div>
-
-  <div class="layout-grid">
-    <aside class="sidebar-left">
-      <nav class="nav-list" aria-label="Разделы">
-        <a href="#download" class="nav-item active">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Z"></path>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1><span>Скачать</span><span>Nova messenger</span></h1>
+        <a class="download" href="./NovaMessenger.apk" download="NovaMessenger.apk" aria-label="Скачать Nova Messenger APK">
+          Скачать
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="m7 10 5 5 5-5M12 15V3"/>
           </svg>
-          <span>Обзор</span>
         </a>
-        <a href="#features" class="nav-item">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-            <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"></path>
-          </svg>
-          <span>Возможности</span>
-        </a>
-      </nav>
+        <p class="download-note">Android APK · NovaMessenger.apk</p>
 
-      <div class="card card-compact">
-        <div class="card-header-row">
-          <strong>Автономный клиент</strong>
-          <span class="badge-blue">New</span>
-        </div>
-        <p class="muted-text">
-          Один HTML-файл включает интерфейс, темы оформления, голосовые сообщения, группы, каналы и встроенного NOVA AI.
-        </p>
-        <a
-          href="./Nova%20messengerBETA.html"
-          download="Nova messengerBETA.html"
-          class="btn btn-secondary btn-xs"
-          data-download-trigger
-        >
-          Получить файл
-        </a>
+        <section class="benefits" id="features">
+          <h2>Чем мы лучше</h2>
+          <div class="cards">
+            <article class="card">
+              <div class="card-icon">
+                <svg viewBox="0 0 48 48"><rect x="10" y="4" width="27" height="40" rx="5"/><path d="M17 9h13M21 39h5M7 40 40 7"/></svg>
+              </div>
+              <h3>Работа без номера</h3>
+              <p>Полная анонимность без привязки к SIM-карте</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">
+                <svg viewBox="0 0 48 48"><rect x="3" y="8" width="39" height="28" rx="4"/><path d="m5 11 17 14 18-14"/><circle cx="37" cy="36" r="9" fill="#123c55"/><path d="m33 36 3 3 5-6"/></svg>
+              </div>
+              <h3>Регистрация по email</h3>
+              <p>Быстрый старт только по адресу электронной почты</p>
+            </article>
+            <article class="card">
+              <div class="card-icon">
+                <svg viewBox="0 0 48 48"><path d="m7 20 17-16 20 20-17 17L7 20Z"/><circle cx="29" cy="15" r="2"/><path d="M13 26 4 35l9 9 9-9"/><path d="M19 35h12"/></svg>
+              </div>
+              <h3>Совершенно бесплатно</h3>
+              <p>Все функции доступны без скрытых платежей и подписок</p>
+            </article>
+          </div>
+        </section>
       </div>
 
-      <div class="repo-section">
-        <div class="repo-section-title">Файл релиза</div>
-        <div class="repo-file-row">
-          <span class="file-dot"></span>
-          <span class="file-name">Nova messengerBETA.html</span>
-        </div>
-      </div>
-    </aside>
-
-    <main class="main-content" id="download">
-      <div class="hero-heading">
-        <h1>Nova Messenger BETA</h1>
-        <span class="badge-green">Release</span>
-      </div>
-
-      <section class="download-box" aria-label="Скачивание файла">
-        <div class="download-box-top">
-          <div class="file-meta">
-            <div class="file-title">Nova messengerBETA.html</div>
-            <div class="file-sub">
-              Формат: <code>text/html</code> · Совместимость: Chrome Android, Chrome Windows, планшеты и ПК
+      <div class="phone-area" aria-label="Предпросмотр интерфейса Nova Messenger">
+        <div class="phone-glow"></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="status"><span>9:41</span><span>▮▮ ◉ ▰</span></div>
+            <div class="chat-head"><span>‹</span><span class="plane">➤</span><span>Nova Messenger<small>в сети</small></span><span style="margin-left:auto">☎　⋮</span></div>
+            <div class="chat-body">
+              <div class="big-plane">➤</div>
+              <div class="fake-line"></div><div class="fake-line short"></div>
+              <div class="bubble"><i></i><i></i><i></i></div>
+              <div class="time" style="text-align:left;margin-left:28px">12:15 AM</div>
+              <div class="bubble right"><i></i><i></i></div>
+              <div class="time">12:15 AM ✓✓</div>
+              <div class="bubble"><i></i><i></i></div>
+              <div class="time" style="text-align:left;margin-left:28px">12:15 AM</div>
             </div>
+            <div class="composer"><span>♧</span><span>Message</span><span>☻</span><span>♩</span></div>
+            <div class="homebar"></div>
           </div>
         </div>
-
-        <p class="download-desc">
-          Нажмите кнопку «Скачать», чтобы сохранить оригинальный файл <strong>Nova messengerBETA.html</strong> на ваше устройство. После загрузки откройте файл через Google Chrome или стандартный проводник.
-        </p>
-
-        <div class="download-box-bottom">
-          <div class="download-tags">
-            <span class="tag-pill">+ Firebase Sync</span>
-            <span class="tag-pill">NOVA AI</span>
-            <span class="tag-pill">8 тем оформления</span>
-          </div>
-
-          <a
-            href="./Nova%20messengerBETA.html"
-            download="Nova messengerBETA.html"
-            class="btn btn-primary btn-lg"
-            id="mainDownloadBtn"
-            data-download-trigger
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path>
-              <path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path>
-            </svg>
-            <span>Скачать</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="highlight-banner">
-        <div class="highlight-text">
-          <div class="highlight-title">
-            <strong>Прямая загрузка без архивов</strong>
-            <span class="badge-green">Готово к запуску</span>
-          </div>
-          <p class="muted-text">
-            Файл загружается напрямую через менеджер загрузок Google Chrome с сохранением исходного имени и расширения.
-          </p>
-        </div>
-
-        <a
-          href="./Nova%20messengerBETA.html"
-          download="Nova messengerBETA.html"
-          class="btn btn-secondary"
-          data-download-trigger
-        >
-          Скачать .html
-        </a>
-      </section>
-
-      <section class="card" id="features">
-        <div class="card-header-row">
-          <strong>Что внутри Nova messengerBETA.html</strong>
-          <span class="muted-text">v1.0 BETA</span>
-        </div>
-        <ul class="feature-list">
-          <li>Личные чаты по <code>@username</code>, группы, каналы и приглашения по ссылке или коду.</li>
-          <li>Отправка изображений, видео, документов и запись голосовых сообщений.</li>
-          <li>Полноэкранный редактор аватаров с обрезкой, поворотом, кистью и настройкой яркости.</li>
-          <li>Встроенный помощник <strong>NOVA AI</strong> и синхронизация через Firebase Realtime Database.</li>
-        </ul>
-      </section>
-    </main>
-
-    <aside class="sidebar-right">
-      <div class="card">
-        <div class="changelog-title">Журнал изменений</div>
-        <ul class="timeline">
-          <li>
-            <span class="tl-dot"></span>
-            <div class="tl-time">Текущая сборка</div>
-            <div class="tl-text">Публикация клиента Nova messengerBETA.html</div>
-          </li>
-          <li>
-            <span class="tl-dot"></span>
-            <div class="tl-time">Синхронизация</div>
-            <div class="tl-text">Поддержка Firebase Auth и Realtime Database</div>
-          </li>
-          <li>
-            <span class="tl-dot"></span>
-            <div class="tl-time">Медиа</div>
-            <div class="tl-text">Голосовые сообщения, вложения и студия аватаров</div>
-          </li>
-          <li>
-            <span class="tl-dot"></span>
-            <div class="tl-time">Интерфейс</div>
-            <div class="tl-text">Адаптация для смартфонов, планшетов и десктопа</div>
-          </li>
-        </ul>
       </div>
-    </aside>
+    </section>
+
+    <section class="section" id="about">
+      <h2>О Nova Messenger</h2>
+      <p>Nova Messenger — приложение для общения. Скачайте APK на Android и установите его на своё устройство.</p>
+    </section>
+    <section class="section" id="support">
+      <h2>Поддержка</h2>
+      <p>Если возникли проблемы со скачиванием или установкой, проверьте подключение к интернету и убедитесь, что файл полностью загрузился.</p>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Nova Messenger</footer>
+
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Вход в Nova Messenger</h2>
+      <p>Для настоящего входа необходим подключённый сервер авторизации. Сейчас эта демонстрационная страница не обрабатывает учётные данные.</p>
+      <button type="button" id="closeModal">Понятно</button>
+    </div>
   </div>
 
   <script>
-    "use strict";
-    (function () {
-      const TARGET_FILE = "./Nova%20messengerBETA.html";
-      const DOWNLOAD_FILENAME = "Nova messengerBETA.html";
-      document.querySelectorAll("[data-download-trigger]").forEach((link) => {
-        link.setAttribute("href", TARGET_FILE);
-        link.setAttribute("download", DOWNLOAD_FILENAME);
-      });
-    })();
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const modal = document.getElementById("loginModal");
+    document.getElementById("loginBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.classList.remove("open");
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") modal.classList.remove("open");
+    });
   </script>
 </body>
 </html>
